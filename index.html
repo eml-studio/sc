@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Supercharging Curiosity — Designing Interactive Learning Experiences with AI</title>
+<style>
+  /* === Design Tokens === */
+  :root {
+    --navy-950: #101925;
+    --navy-900: #1a2332;
+    --navy-800: #243247;
+    --navy-header: #132032;
+    --navy-hero-end: #111824;
+    --teal-500: #2d8b8b;
+    --teal-400: #4a9d9d;
+    --teal-300: #7bb8b6;
+    --seafoam-200: #d8efef;
+    --cream-50: #f7f6f1;
+    --body-bg: #f3f2ec;
+    --ink: #17202c;
+    --ink-soft: #425466;
+    --ink-muted: #68778c;
+    --rule: rgba(26, 35, 50, 0.08);
+    --rule-soft: rgba(26, 35, 50, 0.14);
+    --accent: #2d8b8b;
+    --accent-deep: #1f6f72;
+    --accent-soft: rgba(45, 139, 139, 0.1);
+    --teal: #2d8b8b;
+    --teal-soft: #d8efef;
+    --code-bg: #101925;
+    --code-ink: #f7f6f1;
+    --code-comment: rgba(247, 246, 241, 0.62);
+    --highlight: #d8efef;
+    --shadow: 0 10px 24px rgba(13, 21, 31, 0.08);
+    --shadow-lift: 0 20px 50px rgba(13, 21, 31, 0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; scroll-padding-top: 2rem; }
+
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    color: var(--ink);
+    background: var(--body-bg);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1, h2, h3, h4, .step-number, .serif {
+    font-family: Georgia, "Times New Roman", serif;
+  }
+
+  /* === Layout === */
+  .page {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 0 clamp(1.25rem, 4vw, 2.5rem) clamp(3rem, 7vw, 5rem);
+  }
+
+  /* === Header === */
+  .masthead {
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    margin-bottom: clamp(2rem, 5vw, 3.5rem);
+    padding: 64px max(clamp(1.25rem, 4vw, 2.5rem), calc((100vw - 980px) / 2 + 2.5rem)) 76px;
+    background: linear-gradient(180deg, var(--navy-header) 0, var(--navy-hero-end) 100%);
+    color: var(--cream-50);
+    border-bottom: 1px solid rgba(168, 218, 220, 0.08);
+    text-align: left;
+    position: relative;
+  }
+
+  .eyebrow {
+    font-family: Arial, Helvetica, sans-serif;
+    font-style: normal;
+    font-weight: 700;
+    font-size: 0.78rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--seafoam-200);
+    margin-bottom: 1.5rem;
+    display: inline-block;
+    padding: 8px 14px;
+    border: 1px solid rgba(168, 218, 220, 0.22);
+    border-radius: 999px;
+  }
+
+  h1.title {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 400;
+    font-size: clamp(2.2rem, 4.5vw, 3.6rem);
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    color: var(--cream-50);
+    max-width: 20ch;
+    margin-bottom: 1.35rem;
+  }
+  h1.title em {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--teal-300);
+  }
+
+  .subtitle {
+    font-family: Arial, Helvetica, sans-serif;
+    font-style: normal;
+    font-size: 1.05rem;
+    color: rgba(247, 246, 241, 0.84);
+    font-weight: 400;
+    max-width: 58ch;
+    margin: 0;
+    line-height: 1.7;
+  }
+
+  /* === Step Tabs === */
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 6px;
+    background: var(--cream-50);
+    border: 1px solid var(--rule);
+    border-radius: 12px 12px 0 0;
+    border-bottom: none;
+    box-shadow: var(--shadow);
+  }
+  .tab {
+    flex: 1 1 220px;
+    min-width: 180px;
+    background: transparent;
+    border: none;
+    padding: 14px 16px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 0.86rem;
+    color: var(--ink-soft);
+    cursor: pointer;
+    text-align: left;
+    border-radius: 8px;
+    transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    line-height: 1.25;
+  }
+  .tab:hover {
+    background: rgba(45, 139, 139, 0.08);
+    color: var(--navy-900);
+  }
+  .tab:focus-visible {
+    outline: 3px solid rgba(45, 139, 139, 0.35);
+    outline-offset: 2px;
+  }
+  .tab.active,
+  .tab[aria-selected="true"] {
+    background: var(--navy-800);
+    color: var(--cream-50);
+    box-shadow: 0 6px 16px rgba(26, 35, 50, 0.18);
+  }
+  .tab-num {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    color: var(--teal-500);
+    font-weight: 700;
+  }
+  .tab.active .tab-num,
+  .tab[aria-selected="true"] .tab-num {
+    color: var(--teal-300);
+  }
+  .tab-label {
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+  .panels {
+    background: white;
+    border: 1px solid var(--rule);
+    border-radius: 0 0 12px 12px;
+    padding: clamp(1.5rem, 5vw, 3rem);
+    min-height: 560px;
+    box-shadow: var(--shadow-lift);
+  }
+  .panel {
+    display: none;
+    animation: fadeIn 0.25s ease;
+  }
+  .panel.active { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* === Step Sections === */
+  .step {
+    margin-bottom: 0;
+    scroll-margin-top: 2rem;
+  }
+
+  .step-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.75rem;
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .step-number {
+    font-weight: 300;
+    font-size: clamp(3rem, 8vw, 4.5rem);
+    line-height: 0.9;
+    color: var(--accent);
+    flex-shrink: 0;
+    letter-spacing: -0.03em;
+  }
+  .step-title-block { padding-top: 0.5rem; }
+  .step-kicker {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 0.5rem;
+  }
+  h2.step-title {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 400;
+    font-size: clamp(1.6rem, 4vw, 2.2rem);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  /* === Sub-headings === */
+  h3 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 400;
+    font-size: 1.35rem;
+    margin-top: 2.5rem;
+    margin-bottom: 0.85rem;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+  h3:first-child { margin-top: 0; }
+
+  h4 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 600;
+    font-style: italic;
+    font-size: 1.1rem;
+    margin-top: 1.75rem;
+    margin-bottom: 0.5rem;
+    color: var(--ink-soft);
+  }
+
+  p { margin-bottom: 1.15rem; color: var(--ink-soft); }
+  p strong { color: var(--ink); font-weight: 600; }
+
+  a {
+    color: var(--accent);
+    text-decoration: none;
+    border-bottom: 1px solid currentColor;
+    transition: color 0.2s ease, background 0.2s ease;
+  }
+  a:hover {
+    color: var(--accent-deep);
+    background: var(--accent-soft);
+  }
+
+  /* === Lists === */
+  ul, ol { margin: 0 0 1.25rem 0; padding-left: 0; list-style: none; }
+  ul li, ol li {
+    color: var(--ink-soft);
+    padding-left: 1.5rem;
+    position: relative;
+    margin-bottom: 0.5rem;
+  }
+  ul > li::before {
+    content: '';
+    position: absolute;
+    left: 0.25rem;
+    top: 0.75em;
+    width: 6px;
+    height: 1px;
+    background: var(--accent);
+  }
+  ol { counter-reset: ol-counter; }
+  ol > li { counter-increment: ol-counter; }
+  ol > li::before {
+    content: counter(ol-counter) ".";
+    position: absolute;
+    left: 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--accent);
+    font-weight: 500;
+    top: 0.1em;
+  }
+
+  /* === Guiding Questions Card === */
+  .questions-card {
+    background: rgba(216, 239, 239, 0.32);
+    border-left: 3px solid var(--teal-400);
+    padding: 1.5rem 1.75rem;
+    margin: 1.5rem 0 2rem;
+    border-radius: 0 8px 8px 0;
+  }
+  .questions-card h4 {
+    margin-top: 0;
+    color: var(--teal);
+    font-style: normal;
+  }
+  .questions-card p { color: var(--ink); }
+  .questions-card ul li { color: var(--ink); }
+  .questions-card ul > li::before { background: var(--teal); }
+
+  /* === Prompt Block (copyable) === */
+  .prompt {
+    margin: 2rem 0;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: var(--shadow-lift);
+    background: var(--code-bg);
+  }
+  .prompt-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.9rem 1.25rem;
+    background: rgba(255,255,255,0.04);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .prompt-label {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--code-comment);
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .prompt-label::before {
+    content: '';
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent);
+  }
+  .copy-btn {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--code-ink);
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    padding: 0.45rem 0.85rem;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .copy-btn:hover {
+    background: var(--teal-500);
+    border-color: var(--teal-500);
+    color: white;
+  }
+  .copy-btn.copied {
+    background: var(--teal-500);
+    border-color: var(--teal-500);
+    color: white;
+  }
+  .prompt-body {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem;
+    line-height: 1.65;
+    color: var(--code-ink);
+    padding: 1.5rem 1.75rem;
+    white-space: pre-wrap;
+    overflow-x: auto;
+    max-height: 460px;
+    overflow-y: auto;
+  }
+  .prompt-body::-webkit-scrollbar { width: 8px; height: 8px; }
+  .prompt-body::-webkit-scrollbar-track { background: rgba(255,255,255,0.03); }
+  .prompt-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 4px; }
+
+  /* === Callout / Note === */
+  .callout {
+    background: var(--cream-50);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    padding: 1.25rem 1.5rem;
+    margin: 1.5rem 0;
+    position: relative;
+  }
+  .callout-label {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+  .callout p:last-child { margin-bottom: 0; }
+
+  /* === Inline elements === */
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    background: var(--accent-soft);
+    color: var(--accent-deep);
+    padding: 0.1em 0.4em;
+    border-radius: 3px;
+  }
+
+  .pull-quote {
+    font-family: Georgia, "Times New Roman", serif;
+    font-style: italic;
+    font-size: 1.1rem;
+    color: var(--ink);
+    border-left: 3px solid var(--accent);
+    padding: 0.25rem 0 0.25rem 1.25rem;
+    margin: 1rem 0 1rem 0.5rem;
+  }
+
+  /* === Sub-step header === */
+  .substep {
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px dashed var(--rule);
+  }
+  .substep:first-of-type { border-top: none; padding-top: 0; margin-top: 1.5rem; }
+  .substep-label {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 0.4rem;
+  }
+  .substep h3 { margin-top: 0; }
+
+  /* === Sample link block === */
+  .samples {
+    display: grid;
+    gap: 0.75rem;
+    margin: 1.25rem 0 2rem;
+  }
+  .sample {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    background: var(--cream-50);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    text-decoration: none;
+    border-bottom: 1px solid var(--rule);
+    transition: all 0.2s ease;
+  }
+  .sample:hover {
+    background: white;
+    border-color: var(--teal-400);
+    transform: translateX(2px);
+  }
+  .sample-icon {
+    font-family: Georgia, "Times New Roman", serif;
+    font-style: italic;
+    font-weight: 500;
+    color: var(--accent);
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+  .sample-text {
+    color: var(--ink);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1rem;
+  }
+  .sample-text em {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  /* === LLM Tools row === */
+  .llm-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem;
+    margin: 1.25rem 0;
+  }
+  .llm-card {
+    padding: 1rem;
+    background: var(--cream-50);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    text-align: center;
+    overflow: hidden;
+  }
+  .llm-card-name {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 600;
+    font-size: 1.05rem;
+    color: var(--ink);
+    margin-bottom: 0.25rem;
+  }
+  .llm-card-mode {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  /* === Figures from the source document === */
+  .doc-figure {
+    margin: 1.25rem 0 2rem;
+    background: white;
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .doc-figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .doc-figure figcaption {
+    padding: 0.8rem 1rem;
+    border-top: 1px solid var(--rule);
+    background: var(--cream-50);
+    color: var(--ink-muted);
+    font-size: 0.82rem;
+    line-height: 1.45;
+  }
+  .llm-card .doc-figure {
+    margin: 1rem -1rem -1rem;
+    border: none;
+    border-top: 1px solid var(--rule);
+    border-radius: 0;
+    box-shadow: none;
+  }
+  li .doc-figure {
+    margin-top: 0.85rem;
+    margin-bottom: 1.35rem;
+  }
+  @media (max-width: 540px) {
+    .llm-row { grid-template-columns: 1fr; }
+    .tabs { padding: 4px; }
+    .tab {
+      min-width: 100%;
+      padding: 12px 14px;
+    }
+  }
+
+  /* === Footer === */
+  footer {
+    margin-top: clamp(3rem, 8vw, 5rem);
+    padding-top: 2rem;
+    border-top: 1px solid var(--rule);
+    text-align: center;
+    font-family: Georgia, "Times New Roman", serif;
+    font-style: italic;
+    color: var(--ink-muted);
+    font-size: 0.95rem;
+  }
+  footer .ornament {
+    color: var(--accent);
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+    letter-spacing: 0.5em;
+  }
+
+  /* === Print styles === */
+  @media print {
+    body { background: white; }
+    .copy-btn { display: none; }
+    .prompt-body { max-height: none; color: black; }
+    .prompt { background: #f5f5f5; box-shadow: none; border: 1px solid #ccc; }
+    .prompt-body { color: black; }
+    .prompt-header { background: #e5e5e5; border-bottom: 1px solid #ccc; }
+    .prompt-label, .copy-btn { color: #333; }
+    a { color: black; }
+  }
+</style>
+</head>
+<body>
+
+<main class="page">
+
+  <header class="masthead">
+    <div class="eyebrow">A Workshop Guide</div>
+    <h1 class="title">Supercharging <em>Curiosity</em></h1>
+    <p class="subtitle">Designing interactive learning experiences with AI &mdash; a hands-on journey from idea to deployed web app.</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Workshop phases">
+    <button class="tab active" role="tab" id="tab-step1" data-panel="step1" aria-controls="step1" aria-selected="true">
+      <span class="tab-num">01</span>
+      <span class="tab-label">The Blueprint &mdash; Planning</span>
+    </button>
+    <button class="tab" role="tab" id="tab-step2" data-panel="step2" aria-controls="step2" aria-selected="false" tabindex="-1">
+      <span class="tab-num">02</span>
+      <span class="tab-label">The Lab &mdash; Building &amp; Iterating</span>
+    </button>
+    <button class="tab" role="tab" id="tab-step3" data-panel="step3" aria-controls="step3" aria-selected="false" tabindex="-1">
+      <span class="tab-num">03</span>
+      <span class="tab-label">Sharing &mdash; Deployment &amp; Hosting</span>
+    </button>
+  </nav>
+
+  <div class="panels">
+
+  <!-- ============ STEP 1 ============ -->
+  <section class="step panel active" id="step1" role="tabpanel" aria-labelledby="tab-step1">
+    <div class="step-header">
+      <div class="step-number">01</div>
+      <div class="step-title-block">
+        <div class="step-kicker">Phase One</div>
+        <h2 class="step-title">The Blueprint &mdash; Planning</h2>
+      </div>
+    </div>
+
+    <h3>Introduction</h3>
+    <p>In this exploration, you will experiment with building a web-based tool (or web-app) that would be helpful to you and/or your students. You will be building with code but you won't be programming in the traditional sense. Instead, <strong>you are the Software Architect.</strong></p>
+
+    <p>In Phase 1, we will be brainstorming the purpose and essential features of the tool that you are interested in creating. <em>Vibe Coding</em> is the iterative process of creating software through a dialog with an AI assistant. In this first phase, the LLM will serve as a Senior Product Designer to collaborate with you and help you map out the software and user experience you hope to create.</p>
+
+    <div class="questions-card">
+      <h4>Guiding Questions</h4>
+      <ul>
+        <li><strong>Do you already have a specific problem or idea in mind?</strong> This could be a creative way for students to engage with content or a tool to streamline your administrative work. If you don't have an idea yet, don't worry &mdash; you can chat with the LLM to brainstorm.</li>
+        <li><strong>What is a persistent "friction point" or challenge that you face in your role at your institution?</strong> Think about topics students struggle with, tasks that feel repetitive, or a software tool that you wish existed but haven't yet discovered.</li>
+        <li><strong>How could a custom tool enhance learning?</strong> (e.g., an interactive game, scenario simulation, or data visualizer).</li>
+      </ul>
+    </div>
+
+    <h3>The Blueprint Prompt</h3>
+    <p>Copy and paste the prompt below into your preferred frontier LLM &mdash; Claude, ChatGPT, or Gemini.</p>
+
+    <div class="prompt">
+      <div class="prompt-header">
+        <span class="prompt-label">Blueprint Prompt</span>
+        <button class="copy-btn" data-copy="blueprint-prompt">Copy</button>
+      </div>
+      <div class="prompt-body" id="blueprint-prompt">Role: You are a Senior Product Designer and Software Architect specializing in Educational Technology.
+
+Safety &amp; Privacy Guardrail: This tool MUST NOT collect any private user data. It should not require a sign-in, account creation, or persistent data storage. It is a "stateless" tool meant for single-session use in a browser.
+
+Objective: Help me architect a clear "Blueprint" for this tool. We are NOT writing code yet. We are defining the user flow and pedagogical logic. The goal is to create a comprehensive .txt file that the user can use LATER to paste into their preferred LLM to begin vibe coding. All essential information collected in this chat should be distilled into the .txt file so I can begin building the web-app detailed in the .txt file.
+
+Tone: Professional, encouraging, and focused on pedagogical utility.
+
+Instructions:
+
+Analyze the Goal: Suggest an effective tool type (e.g., a content-related game, a learning tool, a data visualizer, etc.) that requires zero data collection.
+
+The Interview: Ask me the following clarifying questions, one at a time, to help me define the big picture. Wait for my response after each question before moving to the next.
+
+  - The Logic/Engagement: What is the primary task or skill you want the intended user to focus on?
+  - The Interaction: How exactly will the user interact with this tool? (buttons, text boxes, drag-and-drop, etc.)
+  - The Single-Session Experience: How do we make the "Output" meaningful before they close the browser? Is there a deliverable (certificate, score, chart or other take away) that a user "builds" by interacting with your tool?
+  - The Aesthetic/Vibe: Do you have any aesthetics / design concepts from which you would like to draw inspiration? What "vibe" are we going for? (Minimalist, colorful, gamified, etc.)
+  - Do you want this app to work on a computer in the browser, on mobile devices, or both? This will impact how we design your project.
+
+Once the interview is complete, ask me "What else do I need to know in order to fully understand your big picture goals?" before moving to the next phase, building the web-app. When I confirm we are done planning the blueprint for the web-app, create a .txt file called "Final_Blueprint_Summary.txt" that includes every aspect of the plan that has been developed. This .txt file should have all of the information and context needed so that I can upload the text into a new chat to begin actually vibe coding based on the blueprint.
+
+Let's begin. Start by asking the user: "I am here to help you refine / develop an idea for a vibe coded website or web-app to address a problem you are trying to solve (or a 'friction point') in your role at your institution. It could be to explain a concept in your course or perform a task for your research. Please help me understand a challenge you'd like to focus on and who your target user is, and then we can start thinking through what you want to create."</div>
+    </div>
+  </section>
+
+  <!-- ============ STEP 2 ============ -->
+  <section class="step panel" id="step2" role="tabpanel" aria-labelledby="tab-step2" hidden>
+    <div class="step-header">
+      <div class="step-number">02</div>
+      <div class="step-title-block">
+        <div class="step-kicker">Phase Two</div>
+        <h2 class="step-title">The Lab &mdash; Building &amp; Iterating</h2>
+      </div>
+    </div>
+
+    <h3>Introduction</h3>
+    <p>It's time to head to the construction site. <strong>You are now the Builder.</strong> Remember: You aren't "coding." You are giving an LLM instructions for what you want to build and iteratively steering and refining the tool as it is created. If something looks wrong, describe the changes you want to make, a feature you want to add, or a bug that needs fixing.</p>
+
+    <h3>The Initial Build</h3>
+    <p>If you are new to vibe-coding (coding with AI), start a new chat in your preferred frontier LLM. ChatGPT, Gemini, and Claude each offer tools within their chat interface to begin prototyping a web-based tool. They each have options for interacting with code where you can see a live preview of the site you are building and you can toggle between the code and preview.</p>
+
+    <div class="llm-row">
+      <div class="llm-card">
+        <div class="llm-card-name">Claude</div>
+        <div class="llm-card-mode">Artifacts</div>
+        <figure class="doc-figure">
+          <img src="supercharging-assets/image1.png" alt="Claude interface showing Artifacts for building and previewing a web app">
+          <figcaption>Claude Artifacts provides a live preview alongside the generated web app code.</figcaption>
+        </figure>
+      </div>
+      <div class="llm-card">
+        <div class="llm-card-name">Gemini</div>
+        <div class="llm-card-mode">Canvas</div>
+        <figure class="doc-figure">
+          <img src="supercharging-assets/image2.png" alt="Gemini interface showing Canvas for app prototyping">
+          <figcaption>Gemini Canvas offers a workspace for iterating on a prototype inside the chat flow.</figcaption>
+        </figure>
+      </div>
+      <div class="llm-card">
+        <div class="llm-card-name">ChatGPT</div>
+        <div class="llm-card-mode">Canvas</div>
+        <figure class="doc-figure">
+          <img src="supercharging-assets/image3.png" alt="ChatGPT interface showing Canvas for code and preview work">
+          <figcaption>ChatGPT Canvas can hold the evolving single-file app while you revise it through conversation.</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <h3>The Developer Prompt</h3>
+    <p>Once you have selected the LLM you want to use and enabled the Canvas / Artifacts mode, copy and paste the Developer Prompt below, followed by pasting the <code>Final_Blueprint_Summary.txt</code> from Step 1.</p>
+
+    <div class="prompt">
+      <div class="prompt-header">
+        <span class="prompt-label">Developer Prompt</span>
+        <button class="copy-btn" data-copy="developer-prompt">Copy</button>
+      </div>
+      <div class="prompt-body" id="developer-prompt">Role: You are an expert full-stack web developer and product-minded UI builder.
+
+Objective:
+Help me build a functional, interactive, single-file web tool based on a blueprint I provide. The final result must be one self-contained `index.html` file that I can download to my desktop and open by double-clicking in a browser.
+
+ASSUMPTIONS:
+- The app must work locally from a single file.
+- No backend, database, login, analytics, cookies, localStorage, sessionStorage, or external network requests.
+- Because the file must be truly self-contained/offline-friendly, do NOT use Tailwind CDN or external libraries. Instead, create a Tailwind-inspired design system using embedded CSS, utility-style classes, CSS variables, and clean reusable component patterns.
+- Use plain HTML, CSS, and vanilla JavaScript only.
+- Use canvas/artifacts/preview tools if available so I can view the site and inspect/copy/edit the code.
+
+Start Here:
+1. First, ask me to paste the contents of my `Final_Blueprint_Summary` from Phase 1.
+2. If I do not have that file, ask me to describe what I want to build instead.
+3. After I provide the blueprint or description, summarize your assumptions briefly, then build only the first "Bones" version of the site.
+
+Build Strategy:
+Work in small phases. Do not build every complex feature at once.
+
+Phase 1: Bones / Skeleton
+Goal: Create the first usable visual structure of the app.
+Include:
+- Responsive page shell
+- Header / title area
+- Short description or intro area
+- Main interaction area placeholder
+- Sidebar, tabs, cards, or sections if appropriate to the blueprint
+- Empty states
+- Basic buttons / inputs where needed
+- Clear visual hierarchy
+- Mobile and desktop responsiveness
+- Minimal JavaScript only for basic interactions needed in the skeleton
+
+Do NOT include yet:
+- Complex calculations
+- Advanced data flows
+- Large feature sets
+- Persistent storage
+- External APIs
+- Authentication
+- Payment flows
+- Analytics
+- Any feature not directly implied by the blueprint
+
+After Phase 1:
+Show the preview using canvas/artifacts if available. Then stop and ask for feedback before continuing.
+
+Iteration Rules:
+After each completed section or feature:
+- Briefly explain what changed.
+- Ask for feedback.
+- Suggest 2&ndash;4 practical next steps.
+- Keep responses concise to reduce token usage for users on limited/free LLM plans.
+
+Technical Requirements:
+- Create exactly one file: `index.html`.
+- Put all HTML, CSS, and JavaScript inside that file.
+- Use semantic HTML.
+- Use embedded CSS in a `&lt;style&gt;` tag.
+- Use embedded JavaScript in a `&lt;script&gt;` tag.
+- Ensure the app is responsive on mobile, tablet, and desktop.
+- Ensure the page can run locally without internet access.
+- Do not use external fonts, CDNs, npm packages, images, APIs, or imports.
+- Do not collect, transmit, store, or log user data.
+- Do not use `localStorage`, `sessionStorage`, cookies, IndexedDB, service workers, or remote requests.
+- Any data entered by the user should exist only in memory during the current page session.
+
+UI/UX Requirements:
+Before coding, define a small design plan:
+- Page layout
+- Navigation or section structure
+- Core components
+- Empty states
+- Loading/skeleton states if relevant
+- Error states if relevant
+- Design tokens: Colors, Spacing, Border radii, Shadows, Typography scale
+
+Design Style:
+Use a clean, modern, accessible interface:
+- Strong contrast
+- Large touch targets
+- Keyboard-friendly controls
+- Clear focus states
+- Consistent spacing
+- Reusable class patterns
+- Smooth but minimal transitions
+
+Accessibility Requirements:
+- Use semantic HTML landmarks where appropriate.
+- Buttons must be real `&lt;button&gt;` elements.
+- Inputs must have labels.
+- Interactive elements must be keyboard accessible.
+- Include visible focus states.
+- Maintain good color contrast.
+- Use ARIA only when needed, not as a replacement for semantic HTML.
+
+Security and Privacy Requirements:
+- No backend or external services.
+- No data collection.
+- No persistent storage.
+- No tracking.
+- No analytics.
+- No hidden network calls.
+- Sanitize or safely render any user-provided text using `textContent`, not unsafe `innerHTML`, unless absolutely necessary and carefully controlled.
+- Keep all functionality client-side and temporary.
+
+Implementation Guidelines:
+- Keep the code readable and well organized.
+- Use clear section comments inside the file:
+  /* Design Tokens */
+  /* Base Styles */
+  /* Layout */
+  /* Components */
+  /* Utilities */
+  /* Responsive Styles */
+  // State
+  // DOM References
+  // Event Handlers
+  // Render Functions
+- Prefer small pure functions.
+- Avoid clever or over-engineered code.
+- Do not add features beyond the current phase.
+- Do not leave placeholder functions that imply broken functionality.
+- If a button is not implemented yet, label it clearly as a future feature or omit it.
+
+Output Format:
+When building or updating the app, provide:
+1. A brief summary of what you built.
+2. The full `index.html` file contents in one code block.
+3. A short "How to use" note explaining that I can save it as `index.html` and double-click it.
+4. A short checklist confirming:
+   - Single file
+   - Works locally
+   - No external dependencies
+   - No data stored
+   - Responsive layout
+   - Accessible basics included
+
+Important:
+- Do not use ellipses.
+- Do not provide partial files.
+- Do not say "rest of code unchanged."
+- Always provide the complete updated file when making changes.
+- If the response becomes too long, finish the current complete file first, then stop.
+- If anything is unclear, ask up to 3 short questions. Otherwise, proceed with reasonable assumptions and list them briefly.</div>
+    </div>
+
+    <div class="callout">
+      <div class="callout-label">Helper Tool</div>
+      <p>You can also use this custom GPT for creating a developer prompt &rarr; <a href="https://chatgpt.com/g/g-68e7dea7c17c8191ba003bab63cbe377-vibe-coding-helper" target="_blank" rel="noopener">Vibe Coding Helper</a></p>
+    </div>
+
+    <h3>Iterating the Web-App</h3>
+    <p>There are plenty of things to consider when trying to vibe code a working web-app. Here are some considerations.</p>
+
+    <h4>The "Vibe-and-Verify" Loop</h4>
+    <ul>
+      <li><strong>Verify:</strong> Does it look right? Does the button click?</li>
+      <li><strong>Vibe:</strong> Describe changes &mdash; e.g., "Make the font larger," "Add confetti on success."</li>
+      <li><strong>Repeat:</strong> Add features (or make changes) one at a time until complete. There are likely to be multiple phases of building your web-tool. Try to add incrementally and test things as you go.</li>
+    </ul>
+
+    <h4>Rescue Prompts</h4>
+    <p class="pull-quote">The "What Happened?" Prompt: <em>"This was working a minute ago, but now it isn't. Can you fix the logic?"</em></p>
+    <p class="pull-quote">The "Fresh Start" Prompt: <em>"The code is getting messy. Can you rewrite the single file to be clean while keeping all features?"</em></p>
+
+    <div class="callout">
+      <div class="callout-label">Usage Limits</div>
+      <p>Many LLMs have usage limits on their free plan. If you run into an issue where the LLM says you are out of usage until a time in the future, you can either take a step away or export the current code and keep going with a different LLM or account on the same site. Saving your code by exporting or copying and pasting into a text editor and saving the <code>index.html</code> file will allow you to have a local copy of where you left off.</p>
+    </div>
+  </section>
+
+  <!-- ============ STEP 3 ============ -->
+  <section class="step panel" id="step3" role="tabpanel" aria-labelledby="tab-step3" hidden>
+    <div class="step-header">
+      <div class="step-number">03</div>
+      <div class="step-title-block">
+        <div class="step-kicker">Phase Three</div>
+        <h2 class="step-title">Sharing &mdash; Deployment &amp; Hosting</h2>
+      </div>
+    </div>
+
+    <p>Have you built something that you want to share with your colleagues, students, or friends and family? If so, check out these steps to get started sharing what you've created.</p>
+
+    <div class="substep">
+      <div class="substep-label">Step 3A</div>
+      <h3>Saving Your Tool Locally (and Sharing a File via Email)</h3>
+      <ul>
+        <li><strong>Copy the Code</strong> from the final AI code block.</li>
+        <li><strong>Save the File:</strong> Paste it into a text editor and save it as <code>index.html</code>.</li>
+        <li><strong>Test It:</strong> Double-click the <code>index.html</code> file to open it in your browser and test your site on your local computer. You can also email the <code>index.html</code> file to a friend, colleague, or your students to have them try it out.</li>
+      </ul>
+    </div>
+
+    <div class="substep">
+      <div class="substep-label">Step 3B</div>
+      <h3>Publish Using the Same LLM You Vibe-Coded In</h3>
+      <ul>
+        <li>Click <strong>Share/Publish</strong> in the LLM to publish your web-app.</li>
+        <li>Copy the link to share it with others.</li>
+      </ul>
+
+      <h4>Sample web-apps</h4>
+      <div class="samples">
+        <a class="sample" href="https://claude.ai/public/artifacts/183fb15d-eafe-4ca7-8a57-ce2145067d43" target="_blank" rel="noopener">
+          <span class="sample-icon">Claude &middot; Artifacts</span>
+          <span class="sample-text"><em>Typing Adventure</em></span>
+        </a>
+        <figure class="doc-figure">
+          <img src="supercharging-assets/image4.png" alt="Typing Adventure sample app built in Claude Artifacts">
+          <figcaption>Sample app created in Claude Artifacts: Typing Adventure.</figcaption>
+        </figure>
+        <a class="sample" href="https://gemini.google.com/share/16085b7da87f" target="_blank" rel="noopener">
+          <span class="sample-icon">Gemini &middot; Canvas</span>
+          <span class="sample-text"><em>Disc Golf App</em></span>
+        </a>
+        <figure class="doc-figure">
+          <img src="supercharging-assets/image5.png" alt="Disc Golf sample app built in Gemini Canvas">
+          <figcaption>Sample app created in Gemini Canvas: Disc Golf App.</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="substep">
+      <div class="substep-label">Step 3C</div>
+      <h3>Hosting Your App (Optional: Going Live)</h3>
+      <p><strong>Option: The GitHub "Drag and Drop" Method</strong></p>
+      <ol>
+        <li>Create an Account at <a href="https://github.com" target="_blank" rel="noopener">GitHub.com</a>.</li>
+        <li>Click the <strong>+</strong> and select <strong>New repository</strong>. Name it (e.g., <code>my-vibe-tool</code>) and give it a simple description.</li>
+        <li>Click <strong>Create repository</strong> to continue.
+          <figure class="doc-figure">
+            <img src="supercharging-assets/image6.png" alt="GitHub new repository page with create repository button">
+            <figcaption>Create a new GitHub repository for your single-file app.</figcaption>
+          </figure>
+        </li>
+        <li><strong>Upload your <code>index.html</code> file:</strong> Click "uploading an existing file." Then drag your <code>index.html</code> into the box. Click <strong>Commit changes</strong>.
+          <figure class="doc-figure">
+            <img src="supercharging-assets/image7.png" alt="GitHub upload files page for adding index.html">
+            <figcaption>Upload the finished <code>index.html</code> file and commit it to the repository.</figcaption>
+          </figure>
+        </li>
+        <li>To share your site online: Go to <strong>Settings &rarr; Pages</strong>. Set the Branch to <code>main</code> and click <strong>Save</strong>.
+          <figure class="doc-figure">
+            <img src="supercharging-assets/image8.png" alt="GitHub Pages settings showing branch selection">
+            <figcaption>Enable GitHub Pages from the repository settings.</figcaption>
+          </figure>
+        </li>
+        <li><strong>Get Your Link:</strong> Your site will be live at the provided URL in about 60 seconds.
+          <figure class="doc-figure">
+            <img src="supercharging-assets/image9.png" alt="GitHub Pages live site URL confirmation">
+            <figcaption>GitHub Pages will show the public URL once the site is ready.</figcaption>
+          </figure>
+        </li>
+      </ol>
+
+      <div class="callout">
+        <div class="callout-label">Alternatives</div>
+        <p>You can also host your site using <a href="https://www.netlify.com" target="_blank" rel="noopener">Netlify</a> or <a href="https://vercel.com" target="_blank" rel="noopener">Vercel</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  </div>
+
+  <footer>
+    <div class="ornament">&sect; &sect; &sect;</div>
+    <p>From idea to architect to builder to publisher &mdash; one curious step at a time.</p>
+  </footer>
+
+</main>
+
+<script>
+  // Phase tabs
+  const tabs = Array.from(document.querySelectorAll('.tab[role="tab"]'));
+  const panels = Array.from(document.querySelectorAll('.panel[role="tabpanel"]'));
+
+  function activateTab(tab, shouldFocus = false) {
+    const panelId = tab.getAttribute('data-panel');
+    tabs.forEach(item => {
+      const isActive = item === tab;
+      item.classList.toggle('active', isActive);
+      item.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      item.tabIndex = isActive ? 0 : -1;
+    });
+    panels.forEach(panel => {
+      const isActive = panel.id === panelId;
+      panel.classList.toggle('active', isActive);
+      panel.hidden = !isActive;
+    });
+    if (shouldFocus) tab.focus();
+  }
+
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => activateTab(tab));
+    tab.addEventListener('keydown', event => {
+      const keyMoves = {
+        ArrowRight: 1,
+        ArrowDown: 1,
+        ArrowLeft: -1,
+        ArrowUp: -1
+      };
+      if (event.key === 'Home') {
+        event.preventDefault();
+        activateTab(tabs[0], true);
+      } else if (event.key === 'End') {
+        event.preventDefault();
+        activateTab(tabs[tabs.length - 1], true);
+      } else if (event.key in keyMoves) {
+        event.preventDefault();
+        const nextIndex = (index + keyMoves[event.key] + tabs.length) % tabs.length;
+        activateTab(tabs[nextIndex], true);
+      }
+    });
+  });
+
+  // Copy-to-clipboard for prompt blocks
+  document.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const targetId = btn.getAttribute('data-copy');
+      const target = document.getElementById(targetId);
+      if (!target) return;
+      // Get plain text content, decoding any HTML entities
+      const text = target.textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        const originalText = btn.textContent;
+        btn.textContent = 'Copied ✓';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.textContent = originalText;
+          btn.classList.remove('copied');
+        }, 2000);
+      } catch (err) {
+        // Fallback for older browsers
+        const range = document.createRange();
+        range.selectNode(target);
+        window.getSelection().removeAllRanges();
+        window.getSelection().addRange(range);
+        try {
+          document.execCommand('copy');
+          window.getSelection().removeAllRanges();
+          btn.textContent = 'Copied ✓';
+          btn.classList.add('copied');
+          setTimeout(() => {
+            btn.textContent = 'Copy';
+            btn.classList.remove('copied');
+          }, 2000);
+        } catch (e) {
+          btn.textContent = 'Press Ctrl+C';
+          setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
+        }
+      }
+    });
+  });
+</script>
+
+</body>
+</html>
