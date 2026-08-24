@@ -193,6 +193,28 @@
     to { opacity: 1; transform: translateY(0); }
   }
 
+  /* === Demo embed === */
+  .demo-embed {
+    margin: 1.5rem 0 1rem;
+    border: 1px solid var(--rule-soft);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    background: #0b1220;
+  }
+  .demo-embed iframe {
+    display: block;
+    width: 100%;
+    height: min(78vh, 820px);
+    border: 0;
+  }
+  .demo-open {
+    font-weight: 700;
+    color: var(--teal-500);
+    text-decoration: none;
+  }
+  .demo-open:hover { text-decoration: underline; }
+
   /* === Step Sections === */
   .step {
     margin-bottom: 0;
@@ -599,27 +621,50 @@
     <p class="subtitle">Designing interactive learning experiences with AI &mdash; a hands-on journey from idea to deployed web app.</p>
   </header>
 
-  <nav class="tabs" role="tablist" aria-label="Workshop phases">
-    <button class="tab active" role="tab" id="tab-step1" data-panel="step1" aria-controls="step1" aria-selected="true">
+  <nav class="tabs" role="tablist" aria-label="Workshop sections">
+    <button class="tab active" role="tab" id="tab-demo" data-panel="demo" aria-controls="demo" aria-selected="true">
       <span class="tab-num">01</span>
+      <span class="tab-label">Demo &mdash; The Paper Lifter</span>
+    </button>
+    <button class="tab" role="tab" id="tab-step1" data-panel="step1" aria-controls="step1" aria-selected="false" tabindex="-1">
+      <span class="tab-num">02</span>
       <span class="tab-label">The Blueprint &mdash; Planning</span>
     </button>
     <button class="tab" role="tab" id="tab-step2" data-panel="step2" aria-controls="step2" aria-selected="false" tabindex="-1">
-      <span class="tab-num">02</span>
+      <span class="tab-num">03</span>
       <span class="tab-label">The Lab &mdash; Building &amp; Iterating</span>
     </button>
     <button class="tab" role="tab" id="tab-step3" data-panel="step3" aria-controls="step3" aria-selected="false" tabindex="-1">
-      <span class="tab-num">03</span>
+      <span class="tab-num">04</span>
       <span class="tab-label">Sharing &mdash; Deployment &amp; Hosting</span>
     </button>
   </nav>
 
   <div class="panels">
 
-  <!-- ============ STEP 1 ============ -->
-  <section class="step panel active" id="step1" role="tabpanel" aria-labelledby="tab-step1">
+  <!-- ============ DEMO ============ -->
+  <section class="step panel active" id="demo" role="tabpanel" aria-labelledby="tab-demo">
     <div class="step-header">
       <div class="step-number">01</div>
+      <div class="step-title-block">
+        <div class="step-kicker">Workshop Demo</div>
+        <h2 class="step-title">The Paper Lifter &mdash; A Bernoulli Mystery</h2>
+      </div>
+    </div>
+
+    <p>Can you lift a piece of paper without touching it? This interactive fluid mechanics mystery is the kind of learning experience you'll be building in this workshop &mdash; it was created entirely through vibe coding, using the exact process covered in the next three tabs.</p>
+
+    <div class="demo-embed">
+      <iframe src="gripper.html" title="The Paper Lifter — an interactive Bernoulli gripper demo" loading="lazy" allowfullscreen></iframe>
+    </div>
+
+    <p><a class="demo-open" href="gripper.html" target="_blank" rel="noopener">Open the demo full screen &rarr;</a></p>
+  </section>
+
+  <!-- ============ STEP 1 ============ -->
+  <section class="step panel" id="step1" role="tabpanel" aria-labelledby="tab-step1" hidden>
+    <div class="step-header">
+      <div class="step-number">02</div>
       <div class="step-title-block">
         <div class="step-kicker">Phase One</div>
         <h2 class="step-title">The Blueprint &mdash; Planning</h2>
@@ -677,7 +722,7 @@ Let's begin. Start by asking the user: "I am here to help you refine / develop a
   <!-- ============ STEP 2 ============ -->
   <section class="step panel" id="step2" role="tabpanel" aria-labelledby="tab-step2" hidden>
     <div class="step-header">
-      <div class="step-number">02</div>
+      <div class="step-number">03</div>
       <div class="step-title-block">
         <div class="step-kicker">Phase Two</div>
         <h2 class="step-title">The Lab &mdash; Building &amp; Iterating</h2>
@@ -901,7 +946,7 @@ Important:
   <!-- ============ STEP 3 ============ -->
   <section class="step panel" id="step3" role="tabpanel" aria-labelledby="tab-step3" hidden>
     <div class="step-header">
-      <div class="step-number">03</div>
+      <div class="step-number">04</div>
       <div class="step-title-block">
         <div class="step-kicker">Phase Three</div>
         <h2 class="step-title">Sharing &mdash; Deployment &amp; Hosting</h2>
